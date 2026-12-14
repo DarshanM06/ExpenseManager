@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SpendWise — Expense Manager{% endblock %}</title>
+    <link rel="stylesheet" href="/static/style.css">
+    {% block head_extra %}{% endblock %}
+</head>
+<body>
+
+<div id="toastContainer" class="toast-container"></div>
+
+<div class="container">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="brand">
+            <h2>💰 SpendWise</h2>
+            <span class="brand-tag">Smart Finance</span>
+        </div>
+
+        <nav>
+            <a href="/dashboard" class="{% if active_page == 'dashboard' %}active{% endif %}">▦ Dashboard</a>
+            <a href="/transactions" class="{% if active_page == 'transactions' %}active{% endif %}">⇄ Transactions</a>
+            <a href="/analytics" class="{% if active_page == 'analytics' %}active{% endif %}">◉ Analytics</a>
+            <a href="/budget-page" class="{% if active_page == 'budget' %}active{% endif %}">▤ Budget</a>
+            <a href="/smart-manager" class="nav-ai {% if active_page == 'smart_manager' %}active{% endif %}">
+                ✦ Smart AI Manager
+                <span class="ai-pill">AI</span>
+            </a>
+            <a href="/profile" class="{% if active_page == 'profile' %}active{% endif %}">◉ Profile</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="user-chip">
+                <div class="user-avatar">{{ user.full_name[:1]|upper }}</div>
+                <div class="user-meta">
+                    <strong>{{ user.full_name }}</strong>
+                    <small>@{{ user.username }}</small>
+                </div>
+            </div>
+            <button type="button" id="logoutBtn" class="logout-btn">Sign Out</button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <h1>{% block page_title %}Expense Dashboard{% endblock %}</h1>
+                <p>{% block page_subtitle %}Manage and track your daily expenses.{% endblock %}</p>
+            </div>
+            <div class="topbar-right">
+                {% block topbar_actions %}{% endblock %}
+                <div class="date-display" id="currentDate"></div>
+            </div>
+        </header>
+
+        {% block content %}{% endblock %}
+
+        <footer>
+            SpendWise Expense Manager &bull; FastAPI, SQLite &amp; Groq AI
+        </footer>
+    </main>
+</div>
+
+<script src="/static/common.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

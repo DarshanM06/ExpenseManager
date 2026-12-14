@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+{% block title %}Smart AI Manager — SpendWise{% endblock %}
+{% block page_title %}✦ Smart AI Manager{% endblock %}
+{% block page_subtitle %}Pre-budget discovery, smart planning &amp; Smart Spend assistant.{% endblock %}
+
+{% block topbar_actions %}
+<div class="groq-status-pill" id="groqStatusPill">
+    <span class="dot"></span>
+    <span id="groqStatusText">Checking Smart Spend...</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="smart-layout">
+    <!-- LEFT: PRE-BUDGET QUESTIONNAIRE WIZARD -->
+    <section class="panel wizard-panel">
+        <div class="section-heading">
+            <h2>1. Pre-Budget Discovery</h2>
+            <div class="step-indicators" id="stepIndicators">
+                <span class="step-dot active" data-step="1">1</span>
+                <span class="step-dot" data-step="2">2</span>
+                <span class="step-dot" data-step="3">3</span>
+            </div>
+        </div>
+
+        <form id="smartWizardForm">
+            <!-- STEP 1 -->
+            <div class="wizard-step" data-step="1">
+                <p class="step-title">Income &amp; Savings Targets</p>
+                <div class="form-group">
+                    <label>Target Month</label>
+                    <input type="month" id="qTargetMonth" required>
+                </div>
+                <div class="form-group">
+                    <label>Monthly Take-Home Income (₹)</label>
+                    <input type="number" id="qIncome" min="1" step="100" placeholder="e.g. 60000" required>
+                </div>
+                <div class="form-group">
+                    <label>Target Savings Rate (%): <strong id="savingsPctLabel">20%</strong></label>
+                    <input type="range" id="qSavingsPct" min="5" max="60" value="20">
+                </div>
+                <div class="form-group">
+                    <label>Primary Financial Goal</label>
+                    <select id="qGoal">
+                        <option value="Build Emergency Fund">Build Emergency Fund</option>
+                        <option value="Aggressive Wealth / Investing">Aggressive Wealth / Investing</option>
+                        <option value="Debt Payoff">Debt Payoff</option>
+                        <option value="Balanced 50/30/20 Lifestyle">Balanced 50/30/20 Lifestyle</option>
+                        <option value="Save for Big Purchase / Travel">Save for Big Purchase / Travel</option>
+                    </select>
+                </div>
+                <div class="wizard-nav">
+                    <button type="button" class="next-step-btn" data-next="2">Next: Fixed Commitments →</button>
+                </div>
+            </div>
+
+            <!-- STEP 2 -->
+            <div class="wizard-step" data-step="2" hidden>
+                <p class="step-title">Fixed Commitments &amp; Essentials</p>
+                <div class="form-group">
+                    <label>Monthly Fixed Bills / Rent / EMI (₹)</label>
+                    <input type="number" id="qFixedBills" min="0" step="100" value="15000" required>
+                </div>
+                <div class="form-group">
+                    <label>Living Arrangement</label>
+                    <select id="qHousing">
+                        <option value="Renting Solo">Renting Solo</option>
+                        <option value="Shared Flat / PG">Shared Flat / PG</option>
+                        <option value="Living with Family">Living with Family</option>
+                        <option value="Own Home (EMI)">Own Home (EMI)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Daily Commute Style</label>
+                    <select id="qCommute">
+                        <option value="Public / Mixed">Public Transport / Metro / Bus</option>
+                        <option value="Work From Home">Mostly Work From Home</option>
+                        <option value="Cab / Own Vehicle">Cab / Fuel / Own Vehicle</option>
+                    </select>
+                </div>
+                <div class="wizard-nav">
+                    <button type="button" class="secondary-btn prev-step-btn" data-prev="1">← Back</button>
+                    <button type="button" class="next-step-btn" data-next="3">Next: Lifestyle &amp; Habits →</button>
+                </div>
+            </div>
+
+            <!-- STEP 3 -->
+            <div class="wizard-step" data-step="3" hidden>
+                <p class="step-title">Lifestyle, Leaks &amp; Upcoming Events</p>
+                <div class="form-group">
+                    <label>Dining Out / Food Delivery Frequency</label>
+                    <select id="qDining">
+                        <option value="Rarely">Rarely (mostly home-cooked)</option>
+                        <option value="Moderate" selected>Moderate (2–3x a week)</option>
+                        <option value="Frequent">Frequent (almost daily)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Shopping &amp; Impulse Buying</label>
+                    <select id="qShopping">
+                        <option value="Minimalist">Minimalist (essentials only)</option>
+                        <option value="Balanced" selected>Balanced</option>
+                        <option value="Frequent">Frequent / Sale shopper</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Active Paid Subscriptions (OTT, Gym, Apps)</label>
+                    <input type="number" id="qSubscriptions" min="0" max="50" value="3">
+                </div>
+                <div class="form-group">
+                    <label>Any Upcoming Events / Special Expenses This Month?</label>
+                    <input type="text" id="qNotes" placeholder="e.g. Friend's wedding, weekend trip, exam fees...">
+                </div>
+                <div class="wizard-nav">
+                    <button type="button" class="secondary-btn prev-step-btn" data-prev="2">← Back</button>
+                    <button type="submit" id="generatePlanBtn">✦ Generate Budget Plan</button>
+                </div>
+            </div>
+        </form>
+    </section>
+
+    <!-- RIGHT: SMART SPEND CHATBOX -->
+    <section class="panel coach-panel">
+        <div class="section-heading">
+            <div>
+                <h2>2. Smart Spend</h2>
+                <p class="muted-hint">Aware of your real expenses, budget &amp; discovery answers.</p>
+            </div>
+        </div>
+
+        <div class="chat-chips">
+            <button type="button" class="chip-btn" data-prompt="Where am I leaking money based on my spending?">🔍 Find money leaks</button>
+            <button type="button" class="chip-btn" data-prompt="Can I afford a ₹3,000 weekend treat this month?">🎯 Affordability check</button>
+            <button type="button" class="chip-btn" data-prompt="Give me 3 ways to cut my Food & Shopping spend by 15%.">✂️ Cut spend 15%</button>
+        </div>
+
+        <div id="coachChatBox" class="chat-box">
+            <div class="chat-msg assistant">
+                <div class="chat-bubble">
+                    👋 Hi! I'm <strong>Smart Spend</strong>. Complete the discovery wizard on the left or ask me anything about your monthly budget, savings, or spending habits!
+                </div>
+            </div>
+        </div>
+
+        <form id="coachChatForm" class="chat-input-row">
+            <input type="text" id="coachInput" placeholder="Ask Smart Spend anything..." required>
+            <button type="submit" id="coachSendBtn">Send</button>
+        </form>
+    </section>
+</div>
+
+<!-- BUDGET BLUEPRINT OUTPUT -->
+<section class="panel blueprint-panel" id="blueprintPanel" hidden>
+    <div class="blueprint-header">
+        <div>
+            <span class="ai-badge-inline" id="planModeBadge">✦ Smart Spend Blueprint</span>
+            <h2 id="personaTitle">Your Financial Persona</h2>
+            <p id="personaTagline" class="muted-hint"></p>
+        </div>
+        <div class="score-box">
+            <div class="score-circle" id="healthScoreCircle">0</div>
+            <small>Health Score</small>
+        </div>
+    </div>
+
+    <p id="executiveSummary" class="exec-summary"></p>
+
+    <div class="blueprint-metrics">
+        <div class="metric-pill">
+            <span>Recommended Spend Cap</span>
+            <strong id="bpTotalBudget">₹0</strong>
+        </div>
+        <div class="metric-pill savings">
+            <span>Target Monthly Savings</span>
+            <strong id="bpSavings">₹0</strong>
+        </div>
+        <div class="metric-pill action">
+            <button type="button" id="applyAiBudgetBtn">✓ Apply This Budget to Month</button>
+        </div>
+    </div>
+
+    <div class="two-col-grid">
+        <div>
+            <h3 class="sub-heading">Category Allocations</h3>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Category</th>
+                            <th>Limit</th>
+                            <th>Rationale</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bpCategoryTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="insights-col">
+            <div class="insight-box leaks">
+                <h3>⚠ Money Leak Radar</h3>
+                <ul id="bpLeaksList"></ul>
+            </div>
+            <div class="insight-box actions">
+                <h3>🚀 Action Plan</h3>
+                <ul id="bpActionsList"></ul>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/smart_manager.js"></script>
+{% endblock %}

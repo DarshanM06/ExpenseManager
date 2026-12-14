@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Expense Manager</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <h2>💰 Expense Manager</h2>
+
+        <nav>
+            <a href="#dashboard" class="active">▦ Dashboard</a>
+            <a href="#transactions">⇄ Transactions</a>
+            <a href="#analytics">◉ Analytics</a>
+            <a href="#budget-section">▤ Budget</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <p>Personal Finance Manager</p>
+            <small>Track smarter. Spend better.</small>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h1>Expense Dashboard</h1>
+                <p>Manage and track your daily expenses.</p>
+            </div>
+
+            <div class="date-display" id="currentDate"></div>
+
+        </header>
+
+
+        <!-- DASHBOARD -->
+        <section id="dashboard">
+
+            <div class="summary-cards">
+
+                <div class="card">
+                    <p>Total Expenses</p>
+                    <h2 id="totalExpenses">₹0</h2>
+                    <small>This month</small>
+                </div>
+
+                <div class="card">
+                    <p>Transactions</p>
+                    <h2 id="transactionCount">0</h2>
+                    <small>Total transactions this month</small>
+                </div>
+
+                <div class="card">
+                    <p>Monthly Budget</p>
+                    <h2 id="monthlyBudget">₹0</h2>
+                    <small>Allocated budget</small>
+                </div>
+
+                <div class="card">
+                    <p>Remaining Budget</p>
+                    <h2 id="remainingBudget">₹0</h2>
+                    <small>Available balance</small>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ADD EXPENSE -->
+        <section class="panel">
+
+            <div class="section-heading">
+                <h2>Add New Expense</h2>
+            </div>
+
+            <form id="expenseForm">
+
+                <input type="hidden" id="expenseId">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label>Expense Title</label>
+                        <input
+                            type="text"
+                            id="title"
+                            placeholder="e.g. Grocery shopping"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label>Amount (₹)</label>
+                        <input
+                            type="number"
+                            id="amount"
+                            placeholder="Enter amount"
+                            min="0.01"
+                            step="0.01"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label>Category</label>
+
+                        <select id="category" required>
+                            <option value="">Select Category</option>
+                            <option>Food</option>
+                            <option>Travel</option>
+                            <option>Shopping</option>
+                            <option>Education</option>
+                            <option>Entertainment</option>
+                            <option>Bills</option>
+                            <option>Health</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" id="date" required>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label>Description</label>
+                        <input
+                            type="text"
+                            id="description"
+                            placeholder="Optional description"
+                        >
+                    </div>
+
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" id="submitButton">
+                        + Add Expense
+                    </button>
+
+                    <button
+                        type="button"
+                        class="cancel-button"
+                        id="cancelEdit"
+                        hidden
+                    >
+                        Cancel Edit
+                    </button>
+                </div>
+
+            </form>
+
+        </section>
+
+
+        <!-- TRANSACTIONS -->
+        <section class="panel" id="transactions">
+
+            <div class="section-heading">
+                <h2>Recent Transactions</h2>
+
+                <input
+                    type="month"
+                    id="filterMonth"
+                >
+            </div>
+
+            <input
+                type="text"
+                id="searchInput"
+                class="search-input"
+                placeholder="Search expenses..."
+            >
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="expenseTable">
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- ANALYTICS -->
+        <section class="panel" id="analytics">
+
+            <div class="section-heading">
+                <h2>Expense Analytics</h2>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="expenseChart"></canvas>
+            </div>
+
+        </section>
+
+
+        <!-- BUDGET -->
+        <section class="panel" id="budget-section">
+
+            <div class="section-heading">
+                <h2>Monthly Budget</h2>
+            </div>
+
+            <form id="budgetForm">
+
+                <div class="form-group">
+                    <label>Select Month</label>
+                    <input type="month" id="budgetMonth" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Budget Amount (₹)</label>
+                    <input
+                        type="number"
+                        id="budgetAmount"
+                        min="0.01"
+                        step="0.01"
+                        placeholder="Enter budget"
+                        required
+                    >
+                </div>
+
+                <button type="submit">Save Budget</button>
+
+            </form>
+
+            <div class="progress-area">
+
+                <div class="progress-info">
+                    <span>Budget Used</span>
+                    <span id="budgetPercentage">0%</span>
+                </div>
+
+                <div class="progress-bar">
+                    <div id="progressFill"></div>
+                </div>
+
+                <p id="budgetMessage">Set a budget to start tracking.</p>
+
+            </div>
+
+        </section>
+
+        <footer>
+            Expense Manager | Built using FastAPI, SQLite and JavaScript
+        </footer>
+
+    </main>
+
+</div>
+
+<script src="/static/script.js"></script>
+
+</body>
+</html>

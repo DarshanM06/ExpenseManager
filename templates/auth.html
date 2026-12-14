@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In — SpendWise</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="auth-body">
+
+<div class="auth-wrapper">
+    <div class="auth-showcase">
+        <div class="auth-brand">💰 SpendWise</div>
+        <h1>Track smarter.<br>Budget with AI.</h1>
+        <p>Separate workspaces for your transactions, visual analytics, category budgets, and a fine-tuned Groq AI Financial Coach that plans your month before you spend.</p>
+        <div class="auth-highlights">
+            <div class="highlight-item">✦ Pre-budget discovery wizard</div>
+            <div class="highlight-item">◉ Category-level spending limits</div>
+            <div class="highlight-item">⚡ Fine-tuned Groq AI CFO chat</div>
+        </div>
+    </div>
+
+    <div class="auth-card">
+        <div class="auth-tabs">
+            <button type="button" class="auth-tab active" data-tab="login">Sign In</button>
+            <button type="button" class="auth-tab" data-tab="register">Create Account</button>
+        </div>
+
+        <div id="authAlert" class="auth-alert" hidden></div>
+
+        <!-- LOGIN FORM -->
+        <form id="loginForm" class="auth-form">
+            <div class="form-group">
+                <label>Username or Email</label>
+                <input type="text" id="loginUsername" placeholder="Enter username or email" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="loginPassword" placeholder="Enter password" required>
+            </div>
+            <button type="submit" class="btn-full">Sign In to SpendWise</button>
+        </form>
+
+        <!-- REGISTER FORM -->
+        <form id="registerForm" class="auth-form" hidden>
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="regFullName" placeholder="e.g. Darshan Patel" required>
+            </div>
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" id="regUsername" placeholder="e.g. darshan" minlength="3" required>
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="regEmail" placeholder="you@example.com" required>
+            </div>
+            <div class="form-group">
+                <label>Password (min 6 chars)</label>
+                <input type="password" id="regPassword" placeholder="Create a strong password" minlength="6" required>
+            </div>
+            <button type="submit" class="btn-full">Create Free Account</button>
+        </form>
+    </div>
+</div>
+
+<script>
+const tabs = document.querySelectorAll(".auth-tab");
+const loginForm = document.getElementById("loginForm");
+const registerForm = document.getElementById("registerForm");
+const authAlert = document.getElementById("authAlert");
+
+function showAlert(message, isError = true) {
+    authAlert.textContent = message;
+    authAlert.className = "auth-alert " + (isError ? "error" : "success");
+    authAlert.hidden = false;
+}
+
+tabs.forEach(tab => {
+    tab.addEventListener("click", () => {
+        tabs.forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        authAlert.hidden = true;
+        const target = tab.dataset.tab;
+        loginForm.hidden = target !== "login";
+        registerForm.hidden = target !== "register";
+    });
+});
+
+loginForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    authAlert.hidden = true;
+    try {
+        const res = await fetch("/api/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                username: document.getElementById("loginUsername").value.trim(),
+                password: document.getElementById("loginPassword").value
+            })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Login failed");
+        window.location.href = "/dashboard";
+    } catch (err) {
+        showAlert(err.message, true);
+    }
+});
+
+registerForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    authAlert.hidden = true;
+    try {
+        const res = await fetch("/api/auth/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                full_name: document.getElementById("regFullName").value.trim(),
+                username: document.getElementById("regUsername").value.trim(),
+                email: document.getElementById("regEmail").value.trim(),
+                password: document.getElementById("regPassword").value
+            })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Registration failed");
+        window.location.href = "/dashboard";
+    } catch (err) {
+        showAlert(err.message, true);
+    }
+});
+</script>
+</body>
+</html>

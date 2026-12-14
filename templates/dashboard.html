@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — SpendWise{% endblock %}
+{% block page_title %}Expense Dashboard{% endblock %}
+{% block page_subtitle %}Your monthly snapshot at a glance.{% endblock %}
+
+{% block topbar_actions %}
+<input type="month" id="dashboardMonth" class="topbar-month">
+{% endblock %}
+
+{% block content %}
+<section class="summary-cards">
+    <div class="card">
+        <p>Total Expenses</p>
+        <h2 id="totalExpenses">₹0</h2>
+        <small>Selected month</small>
+    </div>
+    <div class="card">
+        <p>Transactions</p>
+        <h2 id="transactionCount">0</h2>
+        <small>Logged this month</small>
+    </div>
+    <div class="card">
+        <p>Monthly Budget</p>
+        <h2 id="monthlyBudget">₹0</h2>
+        <small>Allocated limit</small>
+    </div>
+    <div class="card">
+        <p>Remaining Budget</p>
+        <h2 id="remainingBudget">₹0</h2>
+        <small>Available balance</small>
+    </div>
+</section>
+
+<!-- AI SMART MANAGER CALLOUT -->
+<section class="panel ai-callout">
+    <div class="ai-callout-text">
+        <span class="ai-badge-inline">✦ SpendWise AI CFO</span>
+        <h3>Plan your budget before you spend</h3>
+        <p>Answer a quick pre-month questionnaire and let our Groq-powered AI Coach build a custom category budget and detect money leaks.</p>
+    </div>
+    <a href="/smart-manager" class="btn-link">Launch Smart AI Manager →</a>
+</section>
+
+<div class="two-col-grid">
+    <!-- QUICK ADD EXPENSE -->
+    <section class="panel">
+        <div class="section-heading">
+            <h2>Quick Add Expense</h2>
+        </div>
+        <form id="quickExpenseForm">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Title</label>
+                    <input type="text" id="qTitle" placeholder="e.g. Coffee & Snacks" required>
+                </div>
+                <div class="form-group">
+                    <label>Amount (₹)</label>
+                    <input type="number" id="qAmount" min="0.01" step="0.01" placeholder="0.00" required>
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="qCategory" required>
+                        <option value="">Select Category</option>
+                        <option>Food</option>
+                        <option>Travel</option>
+                        <option>Shopping</option>
+                        <option>Education</option>
+                        <option>Entertainment</option>
+                        <option>Bills</option>
+                        <option>Health</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="qDate" required>
+                </div>
+                <div class="form-group full-width">
+                    <label>Description</label>
+                    <input type="text" id="qDescription" placeholder="Optional note">
+                </div>
+            </div>
+            <button type="submit">+ Add Expense</button>
+        </form>
+    </section>
+
+    <!-- RECENT TRANSACTIONS PREVIEW -->
+    <section class="panel">
+        <div class="section-heading">
+            <h2>Recent Activity</h2>
+            <a href="/transactions" class="text-link">View all →</a>
+        </div>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Date</th>
+                        <th>Amount</th>
+                    </tr>
+                </thead>
+                <tbody id="recentTable"></tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/dashboard.js"></script>
+{% endblock %}

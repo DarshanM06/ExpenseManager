@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Analytics — SpendWise{% endblock %}
+{% block page_title %}Expense Analytics{% endblock %}
+{% block page_subtitle %}Visual breakdown of where your money goes.{% endblock %}
+
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block topbar_actions %}
+<input type="month" id="analyticsMonth" class="topbar-month">
+{% endblock %}
+
+{% block content %}
+<div class="two-col-grid">
+    <section class="panel">
+        <div class="section-heading">
+            <h2>Category Split</h2>
+        </div>
+        <div class="chart-container">
+            <canvas id="categoryChart"></canvas>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="section-heading">
+            <h2>Daily Spending Trend</h2>
+        </div>
+        <div class="chart-container">
+            <canvas id="dailyChart"></canvas>
+        </div>
+    </section>
+</div>
+
+<section class="panel">
+    <div class="section-heading">
+        <h2>Category Spending vs Budget Limits</h2>
+        <a href="/budget-page" class="text-link">Adjust Limits →</a>
+    </div>
+    <div id="categoryBreakdownList" class="category-bars"></div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/analytics.js"></script>
+{% endblock %}
