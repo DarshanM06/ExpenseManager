@@ -1,6 +1,6 @@
-# 💰 SpendWise — Smart Expense Manager
+# 💰 Expense Manager
 
-SpendWise is a full-stack, multi-page personal finance and expense management web application built with **FastAPI**, **SQLite**, **SQLAlchemy**, **Jinja2**, **Chart.js**, and **Groq AI**.
+Its a full-stack, multi-page personal finance and expense management web application built with **FastAPI**, **SQLite**, **SQLAlchemy**, **Jinja2**, **Chart.js**, and **Groq AI**.
 
 It combines everyday expense tracking and visual analytics with **Smart Spend** — a pre-budget discovery wizard and AI financial assistant powered by Groq that analyzes your spending habits, detects money leaks, and generates tailored category-by-category budgets.
 
